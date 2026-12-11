@@ -1,0 +1,40 @@
+name: Review
+
+# Demo workflow for BrainChain Bug 2 (review-action pagination double-pay).
+# synchronize-only: opening the PR must NOT trigger a run before the comment
+# fill completes. Run 1 fires on the trigger push; runs 2-3 are job re-runs
+# (same event payload, same head SHA).
+on:
+  pull_request:
+    types: [synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# The concurrency group from the action README, kept deliberately: the demo
+# proves the bug persists under the vendor's documented configuration.
+concurrency:
+  group: brainchain-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to v1.5.0 (what @v1 resolves to); ownComment 10-page cap
+      # verified present at this SHA on 2026-12-11.
+      - uses: usebrainchain/review-action@409dbb84aaac16413567a3afef79dfda948df28d # v1.5.0
+        id: brainchain
+        with:
+          payer-key: ${{ secrets.BRAINCHAIN_PAYER_KEY }}
+          pay-on: base
+          network: testnet
+          max-price: "1"
+          wait-minutes: "5"
+      - name: Record outputs
+        if: always()
+        run: |
+          echo "order=${{ steps.brainchain.outputs.order }}"
+          echo "task-id=${{ steps.brainchain.outputs.task-id }}"
+          echo "accepted=${{ steps.brainchain.outputs.accepted }}"
