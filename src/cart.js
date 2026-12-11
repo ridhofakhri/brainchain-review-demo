@@ -8,3 +8,5 @@ export function cartTotal(items, discountRate = 0) {
   // BUG (planted for the review demo): discount applied twice.
   return discounted * (1 - discountRate);
 }
+
+// demo trigger control
