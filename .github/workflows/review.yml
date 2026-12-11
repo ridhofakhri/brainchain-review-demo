@@ -32,6 +32,9 @@ jobs:
           network: testnet
           max-price: "1"
           wait-minutes: "5"
+          # The demo repo is private; the action refuses private repos
+          # unless this is set. The demo diff is a trivial test file.
+          review-private: "true"
       - name: Record outputs
         if: always()
         run: |
